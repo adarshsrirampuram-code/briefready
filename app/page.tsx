@@ -49,12 +49,31 @@ export default function BriefReadyPage() {
   const [activeTab, setActiveTab] = useState<"analysis" | "brief" | "questions">("analysis");
   const [statusFilter, setStatusFilter] = useState<"All" | "Confirmed" | "Unclear" | "Missing">("All");
   const [activeQuote, setActiveQuote] = useState<string | null>(null);
-  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+  const [copiedKey , setCopiedKey] = useState<string | null>(null);
   const [newChecklistText, setNewChecklistText] = useState("");
 
   const wordCount = input.trim() ? input.trim().split(/\s+/).length : 0;
 
-  async function handleAnalyze() {
+ const handleCopyQuestions = async () => {
+    const list = analysis?.clientQuestions ?? [];
+    if (list.length === 0) return;
+
+    const formatted = [
+      "Hi! Thanks for sharing the project details. To finalize the scope and get started, could you clarify a few quick points?",
+      "",
+      ...list.map((q: { question: string }, idx: number) => `${idx + 1}. ${q.question}`),
+      "",
+      "Once we confirm these, I'll send over the updated brief."
+    ].join("\n");
+
+    try {
+      await navigator.clipboard.writeText(formatted);
+      setCopiedKey("client-questions");
+      setTimeout(() => setCopiedKey(null), 2000);
+    } catch (err) {
+      console.error("Failed to copy questions:", err);
+    }
+  };    async function handleAnalyze() {
     if (!input.trim()) {
       setError("Please paste a client project request before analyzing.");
       return;
